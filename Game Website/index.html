@@ -814,6 +814,49 @@
     .categories { grid-template-columns: repeat(2, 1fr); }
     .hero h1 { font-size: 48px; }
   }
+
+  /* ── SKELETON PLACEHOLDERS ── */
+  @keyframes shimmer {
+    0% { background-position: -600px 0; }
+    100% { background-position: 600px 0; }
+  }
+  .skel {
+    background: linear-gradient(90deg, var(--surface) 25%, rgba(255,255,255,0.04) 50%, var(--surface) 75%);
+    background-size: 600px 100%;
+    animation: shimmer 1.6s infinite linear;
+    border-radius: 2px;
+  }
+  .cover-placeholder {
+    width: 100%; height: 220px;
+    display: block;
+  }
+  .cover-placeholder.hero-ph { height: 70%; }
+  .ph-line { display: block; height: 10px; margin-bottom: 8px; }
+  .ph-line.short { width: 55%; }
+  .ph-line.long  { width: 85%; }
+  .ph-line.full  { width: 100%; }
+  .ph-title { display: block; height: 16px; width: 70%; margin-bottom: 10px; }
+  .ph-tag {
+    position: absolute;
+    top: 14px; left: 14px;
+    width: 48px; height: 18px;
+    z-index: 2;
+  }
+  /* Featured placeholder */
+  .featured-ph {
+    width: 100%; height: 100%;
+    position: absolute; inset: 0;
+  }
+  /* Hero card placeholder */
+  .hero-card .card-meta .card-meta-title { display: none; }
+  .hero-card .card-meta .card-meta-genre { display: none; }
+  /* Stat placeholders */
+  .stat-ph { display: block; height: 42px; width: 80px; margin: 0 auto 8px; }
+  .stat-label-ph { display: block; height: 10px; width: 60px; margin: 0 auto; }
+  /* Category placeholders */
+  .cat-icon-ph { width: 36px; height: 36px; border-radius: 50%; margin: 0 auto 12px; display: block; }
+  .cat-name-ph { height: 13px; width: 70%; margin: 0 auto 6px; display: block; }
+  .cat-count-ph { height: 10px; width: 50%; margin: 0 auto; display: block; }
 </style>
 </head>
 <body>
@@ -822,7 +865,7 @@
 
 <!-- NAV -->
 <nav>
-  <div class="logo">STRUGGLING GAMES<span></span></div>
+  <div class="logo">STRUGGLING GAMES</div>
   <ul class="nav-links">
     <li><a href="#">Browse</a></li>
     <li><a href="#">New Releases</a></li>
@@ -851,7 +894,7 @@
 <!-- HERO -->
 <section class="hero">
   <div class="hero-left">
-    <div class="hero-tag">2,400+ Games Available</div>
+    <div class="hero-tag">— Games Available</div>
     <h1>
       DOWNLOAD<br>
       <span class="outline">THE</span><br>
@@ -868,25 +911,24 @@
 
   <div class="hero-visual">
     <div class="hero-card">
-      <div class="card-badge">NEW</div>
-      <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400&q=80" alt="Game">
+      <span class="cover-placeholder hero-ph skel"></span>
       <div class="card-meta">
-        <div class="card-meta-title">Eclipse Protocol</div>
-        <div class="card-meta-genre">Action / RPG</div>
+        <span class="ph-line long skel"></span>
+        <span class="ph-line short skel"></span>
       </div>
     </div>
     <div class="hero-card">
-      <img src="https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=400&q=80" alt="Game">
+      <span class="cover-placeholder hero-ph skel"></span>
       <div class="card-meta">
-        <div class="card-meta-title">Void Runners</div>
-        <div class="card-meta-genre">Sci-Fi / FPS</div>
+        <span class="ph-line long skel"></span>
+        <span class="ph-line short skel"></span>
       </div>
     </div>
     <div class="hero-card">
-      <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?w=400&q=80" alt="Game">
+      <span class="cover-placeholder hero-ph skel"></span>
       <div class="card-meta">
-        <div class="card-meta-title">Neon Drift</div>
-        <div class="card-meta-genre">Racing</div>
+        <span class="ph-line long skel"></span>
+        <span class="ph-line short skel"></span>
       </div>
     </div>
   </div>
@@ -895,20 +937,20 @@
 <!-- STATS -->
 <div class="stats-bar reveal">
   <div class="stat">
-    <span class="stat-num">2.4K</span>
-    <span class="stat-label">Total Games</span>
+    <span class="stat-ph skel"></span>
+    <span class="stat-label-ph skel"></span>
   </div>
   <div class="stat">
-    <span class="stat-num">18M</span>
-    <span class="stat-label">Downloads</span>
+    <span class="stat-ph skel"></span>
+    <span class="stat-label-ph skel"></span>
   </div>
   <div class="stat">
-    <span class="stat-num">340</span>
-    <span class="stat-label">Free Titles</span>
+    <span class="stat-ph skel"></span>
+    <span class="stat-label-ph skel"></span>
   </div>
   <div class="stat">
-    <span class="stat-num">99.9%</span>
-    <span class="stat-label">Uptime</span>
+    <span class="stat-ph skel"></span>
+    <span class="stat-label-ph skel"></span>
   </div>
 </div>
 
@@ -919,66 +961,63 @@
 </div>
 
 <div class="game-grid reveal">
-  <!-- Card 1 -->
+  <!-- Placeholder Card 1 -->
   <div class="game-card">
-    <span class="game-tag tag-new">New</span>
-    <img class="game-cover" src="https://images.unsplash.com/photo-1560253023-3ec5d502959f?w=500&q=80" alt="Game Cover">
+    <span class="ph-tag skel"></span>
+    <span class="cover-placeholder skel"></span>
     <div class="game-overlay"></div>
     <button class="game-dl-btn">↓ Download</button>
     <div class="game-info">
-      <div class="game-platform">PC · PS5 · Xbox</div>
-      <div class="game-name">Crimson Hollow</div>
+      <span class="ph-line short skel"></span>
+      <span class="ph-title skel"></span>
       <div class="game-meta-row">
-        <span class="game-genre">Horror / Survival</span>
-        <span class="game-size">42.8 GB</span>
+        <span class="ph-line skel" style="width:45%;height:10px;margin:0"></span>
+        <span class="ph-line skel" style="width:25%;height:10px;margin:0"></span>
       </div>
     </div>
   </div>
-
-  <!-- Card 2 -->
+  <!-- Placeholder Card 2 -->
   <div class="game-card">
-    <span class="game-tag tag-hot">🔥 Hot</span>
-    <img class="game-cover" src="https://images.unsplash.com/photo-1553481187-be93c21490a9?w=500&q=80" alt="Game Cover">
+    <span class="ph-tag skel"></span>
+    <span class="cover-placeholder skel"></span>
     <div class="game-overlay"></div>
     <button class="game-dl-btn">↓ Download</button>
     <div class="game-info">
-      <div class="game-platform">PC · Switch</div>
-      <div class="game-name">Star Forge</div>
+      <span class="ph-line short skel"></span>
+      <span class="ph-title skel"></span>
       <div class="game-meta-row">
-        <span class="game-genre">Strategy / RTS</span>
-        <span class="game-size">18.3 GB</span>
+        <span class="ph-line skel" style="width:45%;height:10px;margin:0"></span>
+        <span class="ph-line skel" style="width:25%;height:10px;margin:0"></span>
       </div>
     </div>
   </div>
-
-  <!-- Card 3 -->
+  <!-- Placeholder Card 3 -->
   <div class="game-card">
-    <span class="game-tag tag-free">Free</span>
-    <img class="game-cover" src="https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=500&q=80" alt="Game Cover">
+    <span class="ph-tag skel"></span>
+    <span class="cover-placeholder skel"></span>
     <div class="game-overlay"></div>
     <button class="game-dl-btn">↓ Download</button>
     <div class="game-info">
-      <div class="game-platform">PC</div>
-      <div class="game-name">Phantom Drift</div>
+      <span class="ph-line short skel"></span>
+      <span class="ph-title skel"></span>
       <div class="game-meta-row">
-        <span class="game-genre">Racing / Arcade</span>
-        <span class="game-size">8.1 GB</span>
+        <span class="ph-line skel" style="width:45%;height:10px;margin:0"></span>
+        <span class="ph-line skel" style="width:25%;height:10px;margin:0"></span>
       </div>
     </div>
   </div>
-
-  <!-- Card 4 -->
+  <!-- Placeholder Card 4 -->
   <div class="game-card">
-    <span class="game-tag tag-new">New</span>
-    <img class="game-cover" src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=500&q=80" alt="Game Cover">
+    <span class="ph-tag skel"></span>
+    <span class="cover-placeholder skel"></span>
     <div class="game-overlay"></div>
     <button class="game-dl-btn">↓ Download</button>
     <div class="game-info">
-      <div class="game-platform">PC · PS5</div>
-      <div class="game-name">Last Signal</div>
+      <span class="ph-line short skel"></span>
+      <span class="ph-title skel"></span>
       <div class="game-meta-row">
-        <span class="game-genre">Sci-Fi / Thriller</span>
-        <span class="game-size">31.6 GB</span>
+        <span class="ph-line skel" style="width:45%;height:10px;margin:0"></span>
+        <span class="ph-line skel" style="width:25%;height:10px;margin:0"></span>
       </div>
     </div>
   </div>
@@ -990,12 +1029,12 @@
 </div>
 
 <div class="featured reveal">
-  <img src="https://images.unsplash.com/photo-1462899006636-339e08d1844e?w=1400&q=80" alt="Featured Game">
+  <span class="featured-ph skel"></span>
   <div class="featured-content">
-    <div class="featured-eyebrow">⭐ Game of the Month</div>
-    <div class="featured-title">OBSIDIAN<br>EMPIRE</div>
+    <div class="featured-eyebrow">— Game of the Month</div>
+    <div class="featured-title">GAME<br>TITLE</div>
     <p class="featured-desc">
-      An open-world RPG spanning six continents with 200+ hours of content. Forge alliances, build kingdoms, and rewrite history.
+      Your featured game description goes here. Add a short summary of the game to draw players in.
     </p>
     <div class="featured-actions">
       <button class="btn-primary">↓ Download Free</button>
@@ -1012,34 +1051,34 @@
 
 <div class="categories reveal">
   <div class="cat-item">
-    <span class="cat-icon">⚔️</span>
-    <div class="cat-name">Action RPG</div>
-    <div class="cat-count">412 Games</div>
+    <span class="cat-icon-ph skel"></span>
+    <span class="cat-name-ph skel"></span>
+    <span class="cat-count-ph skel"></span>
   </div>
   <div class="cat-item">
-    <span class="cat-icon">🚀</span>
-    <div class="cat-name">Sci-Fi</div>
-    <div class="cat-count">218 Games</div>
+    <span class="cat-icon-ph skel"></span>
+    <span class="cat-name-ph skel"></span>
+    <span class="cat-count-ph skel"></span>
   </div>
   <div class="cat-item">
-    <span class="cat-icon">🧟</span>
-    <div class="cat-name">Horror</div>
-    <div class="cat-count">143 Games</div>
+    <span class="cat-icon-ph skel"></span>
+    <span class="cat-name-ph skel"></span>
+    <span class="cat-count-ph skel"></span>
   </div>
   <div class="cat-item">
-    <span class="cat-icon">🏎️</span>
-    <div class="cat-name">Racing</div>
-    <div class="cat-count">87 Games</div>
+    <span class="cat-icon-ph skel"></span>
+    <span class="cat-name-ph skel"></span>
+    <span class="cat-count-ph skel"></span>
   </div>
   <div class="cat-item">
-    <span class="cat-icon">🧩</span>
-    <div class="cat-name">Puzzle</div>
-    <div class="cat-count">336 Games</div>
+    <span class="cat-icon-ph skel"></span>
+    <span class="cat-name-ph skel"></span>
+    <span class="cat-count-ph skel"></span>
   </div>
   <div class="cat-item">
-    <span class="cat-icon">🌿</span>
-    <div class="cat-name">Indie</div>
-    <div class="cat-count">591 Games</div>
+    <span class="cat-icon-ph skel"></span>
+    <span class="cat-name-ph skel"></span>
+    <span class="cat-count-ph skel"></span>
   </div>
 </div>
 
@@ -1051,46 +1090,59 @@
 
 <div class="game-grid reveal" style="grid-template-columns: repeat(4,1fr)">
   <div class="game-card">
-    <span class="game-tag tag-hot">🔥 Hot</span>
-    <img class="game-cover" src="https://images.unsplash.com/photo-1579373903781-fd5c0c30c4cd?w=500&q=80" alt="">
+    <span class="ph-tag skel"></span>
+    <span class="cover-placeholder skel"></span>
     <div class="game-overlay"></div>
     <button class="game-dl-btn">↓ Download</button>
     <div class="game-info">
-      <div class="game-platform">PC · PS5</div>
-      <div class="game-name">Iron Circuit</div>
-      <div class="game-meta-row"><span class="game-genre">Mech / Action</span><span class="game-size">56.2 GB</span></div>
+      <span class="ph-line short skel"></span>
+      <span class="ph-title skel"></span>
+      <div class="game-meta-row">
+        <span class="ph-line skel" style="width:45%;height:10px;margin:0"></span>
+        <span class="ph-line skel" style="width:25%;height:10px;margin:0"></span>
+      </div>
     </div>
   </div>
   <div class="game-card">
-    <span class="game-tag tag-free">Free</span>
-    <img class="game-cover" src="https://images.unsplash.com/photo-1547394765-185e1e68f34e?w=500&q=80" alt="">
+    <span class="ph-tag skel"></span>
+    <span class="cover-placeholder skel"></span>
     <div class="game-overlay"></div>
     <button class="game-dl-btn">↓ Download</button>
     <div class="game-info">
-      <div class="game-platform">PC</div>
-      <div class="game-name">Deep Roots</div>
-      <div class="game-meta-row"><span class="game-genre">Simulation</span><span class="game-size">4.4 GB</span></div>
+      <span class="ph-line short skel"></span>
+      <span class="ph-title skel"></span>
+      <div class="game-meta-row">
+        <span class="ph-line skel" style="width:45%;height:10px;margin:0"></span>
+        <span class="ph-line skel" style="width:25%;height:10px;margin:0"></span>
+      </div>
     </div>
   </div>
   <div class="game-card">
-    <span class="game-tag tag-new">New</span>
-    <img class="game-cover" src="https://images.unsplash.com/photo-1609252925146-b6e29a0f8d64?w=500&q=80" alt="">
+    <span class="ph-tag skel"></span>
+    <span class="cover-placeholder skel"></span>
     <div class="game-overlay"></div>
     <button class="game-dl-btn">↓ Download</button>
     <div class="game-info">
-      <div class="game-platform">PC · Xbox</div>
-      <div class="game-name">Frostwall</div>
-      <div class="game-meta-row"><span class="game-genre">Strategy</span><span class="game-size">22.7 GB</span></div>
+      <span class="ph-line short skel"></span>
+      <span class="ph-title skel"></span>
+      <div class="game-meta-row">
+        <span class="ph-line skel" style="width:45%;height:10px;margin:0"></span>
+        <span class="ph-line skel" style="width:25%;height:10px;margin:0"></span>
+      </div>
     </div>
   </div>
   <div class="game-card">
-    <img class="game-cover" src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=500&q=80" alt="">
+    <span class="ph-tag skel"></span>
+    <span class="cover-placeholder skel"></span>
     <div class="game-overlay"></div>
     <button class="game-dl-btn">↓ Download</button>
     <div class="game-info">
-      <div class="game-platform">PC · Switch</div>
-      <div class="game-name">Mirage Run</div>
-      <div class="game-meta-row"><span class="game-genre">Platformer</span><span class="game-size">3.9 GB</span></div>
+      <span class="ph-line short skel"></span>
+      <span class="ph-title skel"></span>
+      <div class="game-meta-row">
+        <span class="ph-line skel" style="width:45%;height:10px;margin:0"></span>
+        <span class="ph-line skel" style="width:25%;height:10px;margin:0"></span>
+      </div>
     </div>
   </div>
 </div>
@@ -1098,7 +1150,7 @@
 <!-- FOOTER -->
 <footer class="reveal">
   <div class="footer-brand">
-    <span class="logo">STRUGGLING GAMES<span>X</span></span>
+    <span class="logo">STRUGGLING GAMES</span>
     <p class="footer-desc">The ultimate destination for game downloads. Fast, clean, and always free to browse.</p>
     <div class="footer-social">
       <a href="#" class="social-pill">X</a>
@@ -1180,30 +1232,6 @@
     entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
   }, { threshold: 0.08 });
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-  // Stat counter animation
-  function animateCount(el, target, suffix='') {
-    let start = 0;
-    const step = target / 60;
-    const timer = setInterval(() => {
-      start += step;
-      if (start >= target) { el.textContent = target + suffix; clearInterval(timer); return; }
-      el.textContent = Math.floor(start) + suffix;
-    }, 20);
-  }
-
-  const statsObserver = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        animateCount(document.querySelectorAll('.stat-num')[0], 2.4, 'K');
-        animateCount(document.querySelectorAll('.stat-num')[1], 18, 'M');
-        animateCount(document.querySelectorAll('.stat-num')[2], 340, '');
-        document.querySelectorAll('.stat-num')[3].textContent = '99.9%';
-        statsObserver.disconnect();
-      }
-    });
-  }, { threshold: 0.5 });
-  statsObserver.observe(document.querySelector('.stats-bar'));
 </script>
 </body>
 </html>
