@@ -873,7 +873,7 @@
     <li><a href="#">Categories</a></li>
     <li><a href="#">Charts</a></li>
   </ul>
-  <button class="nav-cta nav-cta-desktop">Sign In</button>
+  <button class="nav-cta nav-cta-desktop" onclick="window.location.href='admin.html'">Admin</button>
   <button class="hamburger" id="hamburger" aria-label="Open menu">
     <span></span><span></span><span></span>
   </button>
@@ -1197,7 +1197,163 @@
 </div>
 
 <script>
-  // Custom cursor — desktop only
+  // ── GAME DATA ──────────────────────────────────────────────
+  function getGames() {
+    try { return JSON.parse(localStorage.getItem('sg_games') || '[]'); } catch { return []; }
+  }
+
+  function tagClass(tag) {
+    if (tag === 'new') return 'tag-new';
+    if (tag === 'hot') return 'tag-hot';
+    if (tag === 'free') return 'tag-free';
+    return 'tag-new';
+  }
+  function tagLabel(tag) {
+    if (tag === 'hot') return '🔥 Hot';
+    if (tag === 'free') return 'Free';
+    return 'New';
+  }
+
+  function placeholderCard() {
+    return `<div class="game-card">
+      <span class="ph-tag skel"></span>
+      <span class="cover-placeholder skel"></span>
+      <div class="game-overlay"></div>
+      <button class="game-dl-btn">↓ Download</button>
+      <div class="game-info">
+        <span class="ph-line short skel"></span>
+        <span class="ph-title skel"></span>
+        <div class="game-meta-row">
+          <span class="ph-line skel" style="width:45%;height:10px;margin:0"></span>
+          <span class="ph-line skel" style="width:25%;height:10px;margin:0"></span>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function realCard(g) {
+    return `<div class="game-card">
+      <span class="game-tag ${tagClass(g.tag)}">${tagLabel(g.tag)}</span>
+      <img class="game-cover" src="${g.cover}" alt="${g.name}">
+      <div class="game-overlay"></div>
+      <button class="game-dl-btn" onclick="window.open('${g.downloadUrl}','_blank')">↓ Download</button>
+      <div class="game-info">
+        <div class="game-platform">${g.platforms}</div>
+        <div class="game-name">${g.name}</div>
+        <div class="game-meta-row">
+          <span class="game-genre">${g.genre}</span>
+          <span class="game-size">${g.size}</span>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderGrid(gridEl, games, count) {
+    if (!gridEl) return;
+    const cards = [];
+    for (let i = 0; i < count; i++) {
+      cards.push(games[i] ? realCard(games[i]) : placeholderCard());
+    }
+    gridEl.innerHTML = cards.join('');
+  }
+
+  function renderHeroCards(games) {
+    const visual = document.querySelector('.hero-visual');
+    if (!visual) return;
+    const slots = visual.querySelectorAll('.hero-card');
+    slots.forEach((card, i) => {
+      if (games[i]) {
+        card.innerHTML = `
+          <img src="${games[i].cover}" alt="${games[i].name}" style="width:100%;height:70%;object-fit:cover;display:block;filter:saturate(0.8);">
+          <div class="card-meta">
+            <div class="card-meta-title">${games[i].name}</div>
+            <div class="card-meta-genre">${games[i].genre}</div>
+          </div>`;
+      }
+    });
+  }
+
+  function renderFeatured(game) {
+    const ph = document.querySelector('.featured-ph');
+    const title = document.querySelector('.featured-title');
+    const desc = document.querySelector('.featured-desc');
+    const dlBtn = document.querySelector('.featured-actions .btn-primary');
+    if (!game) return;
+    if (ph) { ph.style.display = 'none'; }
+    const featured = document.querySelector('.featured');
+    if (featured) featured.style.backgroundImage = `url('${game.cover}')`;
+    // inject real bg image behind overlay
+    const img = document.createElement('img');
+    img.src = game.cover;
+    img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(0.5) brightness(0.5);z-index:0;';
+    if (ph) ph.replaceWith(img);
+    if (title) title.innerHTML = game.name.toUpperCase().replace(' ', '<br>');
+    if (desc) desc.textContent = game.description || '';
+    if (dlBtn) dlBtn.onclick = () => window.open(game.downloadUrl, '_blank');
+  }
+
+  function renderStats(games) {
+    const bar = document.querySelector('.stats-bar');
+    if (!bar) return;
+    const total = games.length;
+    const free = games.filter(g => g.tag === 'free').length;
+    const genres = [...new Set(games.map(g => g.genre))].length;
+    bar.innerHTML = `
+      <div class="stat"><span class="stat-num">${total}</span><span class="stat-label">Total Games</span></div>
+      <div class="stat"><span class="stat-num">${free}</span><span class="stat-label">Free Titles</span></div>
+      <div class="stat"><span class="stat-num">${genres}</span><span class="stat-label">Genres</span></div>
+      <div class="stat"><span class="stat-num">99.9%</span><span class="stat-label">Uptime</span></div>`;
+  }
+
+  function renderCategories(games) {
+    const catIcons = { action:'⚔️', rpg:'🧙', 'sci-fi':'🚀', horror:'🧟', racing:'🏎️', puzzle:'🧩', indie:'🌿', strategy:'🗺️', simulation:'🏗️', sports:'⚽', adventure:'🗺️', fighting:'🥊' };
+    const catEl = document.querySelector('.categories');
+    if (!catEl) return;
+    const counts = {};
+    games.forEach(g => {
+      const key = g.genre.toLowerCase().split('/')[0].trim();
+      counts[key] = (counts[key] || 0) + 1;
+    });
+    const keys = Object.keys(counts);
+    if (keys.length === 0) return;
+    // pad to 6
+    while (keys.length < 6) keys.push(null);
+    catEl.innerHTML = keys.slice(0, 6).map(k => k ? `
+      <div class="cat-item">
+        <span class="cat-icon">${catIcons[k] || '🎮'}</span>
+        <div class="cat-name">${k.charAt(0).toUpperCase()+k.slice(1)}</div>
+        <div class="cat-count">${counts[k]} Game${counts[k]>1?'s':''}</div>
+      </div>` : `
+      <div class="cat-item">
+        <span class="cat-icon-ph skel"></span>
+        <span class="cat-name-ph skel"></span>
+        <span class="cat-count-ph skel"></span>
+      </div>`).join('');
+  }
+
+  function renderHeroTag(games) {
+    const tag = document.querySelector('.hero-tag');
+    if (tag) tag.innerHTML = `<span style="width:6px;height:6px;background:var(--accent);border-radius:50%;animation:blink 1.4s infinite;display:inline-block;"></span> ${games.length > 0 ? games.length + '+ Games Available' : '— Games Available'}`;
+  }
+
+  function renderAll() {
+    const games = getGames();
+    const newReleases = games.filter(g => g.section === 'new' || !g.section).slice(0, 4);
+    const trending = games.filter(g => g.section === 'trending').slice(0, 4);
+    const featured = games.find(g => g.featured);
+
+    renderHeroTag(games);
+    renderHeroCards(games.slice(0, 3));
+    renderStats(games);
+    renderGrid(document.querySelector('.game-grid'), newReleases, 4);
+    renderGrid(document.querySelectorAll('.game-grid')[1], trending, 4);
+    if (featured) renderFeatured(featured);
+    renderCategories(games);
+  }
+
+  renderAll();
+
+  // ── CURSOR ─────────────────────────────────────────────────
   const cursor = document.getElementById('cursor');
   const isTouchDevice = window.matchMedia('(hover: none)').matches;
   if (!isTouchDevice) {
@@ -1205,13 +1361,13 @@
       cursor.style.left = e.clientX + 'px';
       cursor.style.top = e.clientY + 'px';
     });
-    document.querySelectorAll('button, a, .game-card, .cat-item, .social-pill').forEach(el => {
-      el.addEventListener('mouseenter', () => cursor.classList.add('big'));
-      el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+    document.addEventListener('mouseover', e => {
+      if (e.target.closest('button, a, .game-card, .cat-item, .social-pill')) cursor.classList.add('big');
+      else cursor.classList.remove('big');
     });
   }
 
-  // Hamburger menu
+  // ── HAMBURGER ──────────────────────────────────────────────
   const hamburger = document.getElementById('hamburger');
   const mobileMenu = document.getElementById('mobileMenu');
   hamburger.addEventListener('click', () => {
@@ -1227,7 +1383,7 @@
     });
   });
 
-  // Scroll reveal
+  // ── SCROLL REVEAL ──────────────────────────────────────────
   const observer = new IntersectionObserver(entries => {
     entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
   }, { threshold: 0.08 });

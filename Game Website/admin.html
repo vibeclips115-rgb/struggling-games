@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Struggling Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #080a0d;
+    --surface: #0e1117;
+    --surface2: #13181f;
+    --border: rgba(255,255,255,0.06);
+    --accent: #c8ff00;
+    --accent2: #ff3c3c;
+    --text: #e8eaf0;
+    --muted: #4a5060;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Mono', monospace; min-height: 100vh; }
+
+  /* NAV */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 40px; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; background: rgba(8,10,13,0.92);
+    backdrop-filter: blur(16px); z-index: 100;
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 4px; color: var(--accent); text-decoration: none; }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .admin-badge { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); border: 1px solid var(--border); padding: 4px 10px; }
+  .back-link { font-size: 11px; letter-spacing: 1px; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .back-link:hover { color: var(--accent); }
+
+  /* LAYOUT */
+  .admin-wrap { display: grid; grid-template-columns: 420px 1fr; gap: 0; min-height: calc(100vh - 65px); }
+
+  /* FORM PANEL */
+  .form-panel {
+    border-right: 1px solid var(--border);
+    padding: 40px 36px;
+    position: sticky; top: 65px; height: calc(100vh - 65px);
+    overflow-y: auto;
+  }
+  .panel-title { font-family: 'Bebas Neue', sans-serif; font-size: 36px; letter-spacing: 2px; margin-bottom: 6px; }
+  .panel-sub { font-size: 11px; color: var(--muted); letter-spacing: 1px; margin-bottom: 36px; }
+
+  .field { margin-bottom: 22px; }
+  .field label { display: block; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .field input, .field select, .field textarea {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font-family: 'DM Mono', monospace; font-size: 13px;
+    padding: 12px 14px; outline: none; transition: border-color 0.2s;
+    appearance: none; -webkit-appearance: none;
+  }
+  .field textarea { resize: vertical; min-height: 80px; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: rgba(200,255,0,0.4); }
+  .field input::placeholder, .field textarea::placeholder { color: var(--muted); }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .cover-preview {
+    width: 100%; height: 160px; background: var(--surface); border: 1px solid var(--border);
+    margin-bottom: 22px; display: flex; align-items: center; justify-content: center;
+    overflow: hidden; position: relative;
+  }
+  .cover-preview img { width: 100%; height: 100%; object-fit: cover; display: none; filter: saturate(0.7); }
+  .cover-preview-ph { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-top: 1px solid var(--border); }
+  .toggle-label { font-size: 11px; letter-spacing: 1px; }
+  .toggle-desc { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .toggle { position: relative; width: 40px; height: 22px; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute; inset: 0; background: var(--surface); border: 1px solid var(--border);
+    cursor: pointer; transition: background 0.2s;
+  }
+  .toggle-slider::before {
+    content: ''; position: absolute; width: 14px; height: 14px;
+    background: var(--muted); top: 3px; left: 3px; transition: transform 0.2s, background 0.2s;
+  }
+  .toggle input:checked + .toggle-slider { background: rgba(200,255,0,0.15); border-color: rgba(200,255,0,0.4); }
+  .toggle input:checked + .toggle-slider::before { transform: translateX(18px); background: var(--accent); }
+
+  .btn-add {
+    width: 100%; background: var(--accent); color: #000; border: none;
+    padding: 16px; font-family: 'DM Mono', monospace; font-size: 12px;
+    letter-spacing: 2px; text-transform: uppercase; font-weight: 500;
+    cursor: pointer; margin-top: 8px; transition: opacity 0.2s;
+  }
+  .btn-add:hover { opacity: 0.88; }
+  .btn-add:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .toast {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--accent); color: #000; padding: 12px 28px;
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase; font-weight: 500;
+    opacity: 0; transition: opacity 0.3s, transform 0.3s; pointer-events: none; z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* GAMES LIST PANEL */
+  .list-panel { padding: 40px 36px; }
+  .list-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 28px; }
+  .list-title { font-family: 'Bebas Neue', sans-serif; font-size: 36px; letter-spacing: 2px; }
+  .game-count { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .filter-btn {
+    background: none; border: 1px solid var(--border); color: var(--muted);
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px;
+    text-transform: uppercase; padding: 7px 14px; cursor: pointer; transition: all 0.2s;
+  }
+  .filter-btn.active, .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .games-list { display: flex; flex-direction: column; gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .empty-state { padding: 80px 40px; text-align: center; background: var(--bg); }
+  .empty-icon { font-size: 40px; margin-bottom: 16px; display: block; filter: grayscale(1); opacity: 0.4; }
+  .empty-text { font-size: 12px; color: var(--muted); letter-spacing: 1px; line-height: 1.8; }
+
+  .game-row {
+    display: grid; grid-template-columns: 80px 1fr auto;
+    gap: 0; align-items: stretch; background: var(--bg); transition: background 0.2s;
+  }
+  .game-row:hover { background: var(--surface); }
+  .game-row-thumb {
+    width: 80px; height: 80px; object-fit: cover; display: block;
+    filter: saturate(0.6); flex-shrink: 0;
+  }
+  .game-row-thumb-ph { width: 80px; height: 80px; background: var(--surface2); flex-shrink: 0; }
+  .game-row-info { padding: 14px 18px; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; }
+  .game-row-name { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .game-row-meta { font-size: 10px; color: var(--muted); letter-spacing: 1px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .game-row-badges { display: flex; gap: 6px; margin-top: 2px; }
+  .badge {
+    font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; padding: 3px 7px; font-weight: 500;
+  }
+  .badge-new { background: var(--accent); color: #000; }
+  .badge-hot { background: var(--accent2); color: #fff; }
+  .badge-free { border: 1px solid var(--border); color: var(--muted); }
+  .badge-featured { background: rgba(200,255,0,0.12); border: 1px solid rgba(200,255,0,0.25); color: var(--accent); }
+  .badge-section { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+
+  .game-row-actions { display: flex; align-items: center; gap: 0; padding: 0 16px; gap: 8px; }
+  .action-btn {
+    background: none; border: 1px solid var(--border); color: var(--muted);
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1px;
+    text-transform: uppercase; padding: 6px 12px; cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .action-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+  .action-btn.delete:hover { color: var(--accent2); border-color: var(--accent2); }
+
+  /* MOBILE */
+  @media (max-width: 900px) {
+    .admin-wrap { grid-template-columns: 1fr; }
+    .form-panel { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 28px 20px; }
+    .list-panel { padding: 28px 20px; }
+    nav { padding: 16px 20px; }
+    .game-row { grid-template-columns: 64px 1fr auto; }
+    .game-row-thumb, .game-row-thumb-ph { width: 64px; height: 64px; }
+    .game-row-actions { padding: 0 10px; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">STRUGGLING GAMES</a>
+  <div class="nav-right">
+    <span class="admin-badge">Admin Panel</span>
+    <a href="index.html" class="back-link">← View Site</a>
+  </div>
+</nav>
+
+<div class="admin-wrap">
+
+  <!-- FORM PANEL -->
+  <div class="form-panel">
+    <div class="panel-title">ADD GAME</div>
+    <p class="panel-sub">Fill in the details below to add a game to the homepage.</p>
+
+    <!-- Cover preview -->
+    <div class="cover-preview" id="coverPreview">
+      <img id="previewImg" alt="Cover preview">
+      <span class="cover-preview-ph" id="previewPh">Cover preview</span>
+    </div>
+
+    <div class="field">
+      <label>Game Name *</label>
+      <input type="text" id="f-name" placeholder="e.g. Shadow Protocol">
+    </div>
+
+    <div class="field">
+      <label>Cover Image URL *</label>
+      <input type="url" id="f-cover" placeholder="https://...">
+    </div>
+
+    <div class="field">
+      <label>Download URL *</label>
+      <input type="url" id="f-download" placeholder="https://...">
+    </div>
+
+    <div class="field-row">
+      <div class="field" style="margin:0">
+        <label>Genre *</label>
+        <input type="text" id="f-genre" placeholder="e.g. Action / RPG">
+      </div>
+      <div class="field" style="margin:0">
+        <label>File Size</label>
+        <input type="text" id="f-size" placeholder="e.g. 24.5 GB">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Platforms</label>
+      <input type="text" id="f-platforms" placeholder="e.g. PC · PS5 · Xbox">
+    </div>
+
+    <div class="field">
+      <label>Description (for featured banner)</label>
+      <textarea id="f-desc" placeholder="Short description shown on the featured banner…"></textarea>
+    </div>
+
+    <div class="field-row">
+      <div class="field" style="margin:0">
+        <label>Badge</label>
+        <select id="f-tag">
+          <option value="new">New</option>
+          <option value="hot">🔥 Hot</option>
+          <option value="free">Free</option>
+        </select>
+      </div>
+      <div class="field" style="margin:0">
+        <label>Section</label>
+        <select id="f-section">
+          <option value="new">New Releases</option>
+          <option value="trending">Trending Now</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label">Featured Game</div>
+        <div class="toggle-desc">Replaces the Editor's Pick banner</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="f-featured">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <button class="btn-add" id="addBtn" onclick="addGame()">+ Add Game</button>
+  </div>
+
+  <!-- LIST PANEL -->
+  <div class="list-panel">
+    <div class="list-header">
+      <div class="list-title">ALL GAMES</div>
+      <span class="game-count" id="gameCount">0 games</span>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+      <button class="filter-btn" onclick="setFilter('new', this)">New Releases</button>
+      <button class="filter-btn" onclick="setFilter('trending', this)">Trending</button>
+      <button class="filter-btn" onclick="setFilter('featured', this)">Featured</button>
+    </div>
+
+    <div class="games-list" id="gamesList"></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let currentFilter = 'all';
+
+  function getGames() {
+    try { return JSON.parse(localStorage.getItem('sg_games') || '[]'); } catch { return []; }
+  }
+  function saveGames(games) {
+    localStorage.setItem('sg_games', JSON.stringify(games));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  // Live cover preview
+  document.getElementById('f-cover').addEventListener('input', function() {
+    const img = document.getElementById('previewImg');
+    const ph = document.getElementById('previewPh');
+    if (this.value) {
+      img.src = this.value;
+      img.style.display = 'block';
+      img.onerror = () => { img.style.display = 'none'; ph.style.display = 'block'; };
+      img.onload = () => { ph.style.display = 'none'; };
+    } else {
+      img.style.display = 'none';
+      ph.style.display = 'block';
+    }
+  });
+
+  function addGame() {
+    const name = document.getElementById('f-name').value.trim();
+    const cover = document.getElementById('f-cover').value.trim();
+    const downloadUrl = document.getElementById('f-download').value.trim();
+    const genre = document.getElementById('f-genre').value.trim();
+
+    if (!name || !cover || !downloadUrl || !genre) {
+      showToast('Fill in required fields');
+      return;
+    }
+
+    const games = getGames();
+
+    const game = {
+      id: Date.now(),
+      name,
+      cover,
+      downloadUrl,
+      genre,
+      size: document.getElementById('f-size').value.trim() || '—',
+      platforms: document.getElementById('f-platforms').value.trim() || 'PC',
+      description: document.getElementById('f-desc').value.trim(),
+      tag: document.getElementById('f-tag').value,
+      section: document.getElementById('f-section').value,
+      featured: document.getElementById('f-featured').checked,
+    };
+
+    // If featured, unfeatured all others
+    if (game.featured) games.forEach(g => g.featured = false);
+
+    games.unshift(game);
+    saveGames(games);
+    renderList();
+    showToast(`"${name}" added!`);
+
+    // Reset form
+    ['f-name','f-cover','f-download','f-genre','f-size','f-platforms','f-desc'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f-featured').checked = false;
+    document.getElementById('f-tag').value = 'new';
+    document.getElementById('f-section').value = 'new';
+    document.getElementById('previewImg').style.display = 'none';
+    document.getElementById('previewPh').style.display = 'block';
+  }
+
+  function deleteGame(id) {
+    const games = getGames().filter(g => g.id !== id);
+    saveGames(games);
+    renderList();
+    showToast('Game removed');
+  }
+
+  function toggleFeatured(id) {
+    const games = getGames();
+    games.forEach(g => g.featured = g.id === id ? !g.featured : false);
+    saveGames(games);
+    renderList();
+    const g = games.find(g => g.id === id);
+    showToast(g.featured ? 'Set as featured' : 'Removed from featured');
+  }
+
+  function setFilter(f, btn) {
+    currentFilter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderList();
+  }
+
+  function badgeHTML(g) {
+    const tag = g.tag === 'new' ? '<span class="badge badge-new">New</span>'
+              : g.tag === 'hot' ? '<span class="badge badge-hot">🔥 Hot</span>'
+              : '<span class="badge badge-free">Free</span>';
+    const section = `<span class="badge badge-section">${g.section === 'trending' ? 'Trending' : 'New Releases'}</span>`;
+    const feat = g.featured ? '<span class="badge badge-featured">⭐ Featured</span>' : '';
+    return tag + section + feat;
+  }
+
+  function renderList() {
+    const all = getGames();
+    let games = all;
+    if (currentFilter === 'new') games = all.filter(g => g.section === 'new' || !g.section);
+    if (currentFilter === 'trending') games = all.filter(g => g.section === 'trending');
+    if (currentFilter === 'featured') games = all.filter(g => g.featured);
+
+    const countEl = document.getElementById('gameCount');
+    countEl.textContent = `${all.length} game${all.length !== 1 ? 's' : ''}`;
+
+    const list = document.getElementById('gamesList');
+
+    if (games.length === 0) {
+      list.innerHTML = `<div class="empty-state">
+        <span class="empty-icon">🎮</span>
+        <p class="empty-text">No games here yet.<br>Add your first one using the form.</p>
+      </div>`;
+      return;
+    }
+
+    list.innerHTML = games.map(g => `
+      <div class="game-row" id="row-${g.id}">
+        ${g.cover
+          ? `<img class="game-row-thumb" src="${g.cover}" alt="${g.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="game-row-thumb-ph" style="display:none"></div>`
+          : `<div class="game-row-thumb-ph"></div>`}
+        <div class="game-row-info">
+          <div class="game-row-name">${g.name}</div>
+          <div class="game-row-meta">
+            <span>${g.genre}</span>
+            <span>${g.platforms}</span>
+            <span>${g.size}</span>
+          </div>
+          <div class="game-row-badges">${badgeHTML(g)}</div>
+        </div>
+        <div class="game-row-actions">
+          <button class="action-btn" onclick="toggleFeatured(${g.id})">${g.featured ? '★ Unfeature' : '☆ Feature'}</button>
+          <button class="action-btn delete" onclick="deleteGame(${g.id})">✕ Remove</button>
+        </div>
+      </div>`).join('');
+  }
+
+  // Init
+  renderList();
+
+  // Enter to submit
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') addGame();
+  });
+</script>
+</body>
+</html>
