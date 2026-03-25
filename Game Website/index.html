@@ -610,6 +610,210 @@
   ::-webkit-scrollbar { width: 4px; }
   ::-webkit-scrollbar-track { background: var(--bg); }
   ::-webkit-scrollbar-thumb { background: var(--border); }
+
+  /* ── HAMBURGER ── */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .hamburger span {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: var(--text);
+    transition: transform 0.3s, opacity 0.3s;
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* ── MOBILE MENU OVERLAY ── */
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    inset: 0;
+    top: 65px;
+    background: rgba(8,10,13,0.98);
+    backdrop-filter: blur(20px);
+    z-index: 99;
+    flex-direction: column;
+    padding: 40px 28px;
+    gap: 0;
+    transform: translateX(100%);
+    transition: transform 0.35s ease;
+  }
+  .mobile-menu.open { transform: translateX(0); }
+  .mobile-nav-links { list-style: none; margin-bottom: 32px; }
+  .mobile-nav-links li { border-bottom: 1px solid var(--border); }
+  .mobile-nav-links a {
+    display: block;
+    padding: 18px 0;
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: 1px;
+    transition: color 0.2s;
+  }
+  .mobile-nav-links a:hover { color: var(--accent); }
+
+  /* ── TABLET ── */
+  @media (max-width: 1024px) {
+    nav { padding: 20px 28px; }
+    .nav-links { gap: 24px; }
+    .hero { padding: 60px 28px 60px; gap: 32px; min-height: auto; }
+    .hero-card:nth-child(1) { width: 220px; height: 290px; right: 10px; }
+    .hero-card:nth-child(2) { width: 160px; height: 210px; }
+    .hero-card:nth-child(3) { width: 120px; height: 150px; left: 60px; }
+    .game-grid { grid-template-columns: repeat(2, 1fr); }
+    .categories { grid-template-columns: repeat(3, 1fr); }
+    footer { grid-template-columns: 1fr 1fr; gap: 36px; padding: 48px 28px 32px; }
+    .section-header { padding: 52px 28px 28px; }
+    .featured-title { font-size: 56px; }
+    .featured-content { padding: 36px 40px; }
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 700px) {
+    /* Disable custom cursor on touch */
+    body { cursor: auto; }
+    #cursor { display: none; }
+    button, a { cursor: pointer !important; }
+
+    /* Nav */
+    nav { padding: 18px 20px; }
+    .nav-links { display: none; }
+    .nav-cta-desktop { display: none; }
+    .hamburger { display: flex; }
+
+    /* Mobile menu active */
+    .mobile-menu { display: flex; }
+
+    /* Hero — stack vertically */
+    .hero {
+      grid-template-columns: 1fr;
+      padding: 48px 20px 40px;
+      min-height: auto;
+      gap: 40px;
+    }
+    .hero h1 { font-size: clamp(52px, 14vw, 72px); }
+    .hero-sub { font-size: 12px; margin-bottom: 32px; max-width: 100%; }
+    .hero-actions { flex-direction: column; align-items: stretch; }
+    .btn-primary, .btn-ghost { text-align: center; padding: 16px; font-size: 12px; }
+
+    /* Hero visual — compact horizontal scroll strip */
+    .hero-visual {
+      height: 200px;
+      overflow-x: auto;
+      overflow-y: visible;
+      display: flex;
+      gap: 12px;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .hero-visual::-webkit-scrollbar { display: none; }
+    .hero-card {
+      position: relative !important;
+      flex-shrink: 0;
+      width: 140px !important;
+      height: 190px !important;
+      top: auto !important;
+      right: auto !important;
+      bottom: auto !important;
+      left: auto !important;
+      animation: none !important;
+      transform: none !important;
+    }
+    .hero-card img { height: 65%; }
+
+    /* Stats — 2×2 grid */
+    .stats-bar { flex-wrap: wrap; }
+    .stat {
+      flex: 1 1 50%;
+      padding: 20px 16px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .stat:nth-child(2) { border-right: none; }
+    .stat:nth-child(3) { border-bottom: none; }
+    .stat:nth-child(4) { border-right: none; border-bottom: none; }
+    .stat-num { font-size: 32px; }
+
+    /* Section headers */
+    .section-header { padding: 40px 20px 20px; }
+    .section-title { font-size: 32px; }
+    .section-link { font-size: 10px; }
+
+    /* Game grid — single column */
+    .game-grid { grid-template-columns: 1fr 1fr; }
+    .game-cover { height: 160px; }
+    .game-name { font-size: 13px; }
+    .game-info { padding: 12px 12px 14px; }
+
+    /* Always show download button on mobile (no hover) */
+    .game-dl-btn {
+      position: static;
+      display: block;
+      width: calc(100% - 24px);
+      margin: 0 12px 12px;
+      transform: none !important;
+      opacity: 1 !important;
+      text-align: center;
+      padding: 10px;
+      font-size: 10px;
+    }
+    .game-overlay { opacity: 0.4; }
+
+    /* Featured banner */
+    .featured { height: 320px; }
+    .featured-title { font-size: 40px; }
+    .featured-content { padding: 24px 20px; background: linear-gradient(to top, rgba(8,10,13,0.95) 30%, rgba(8,10,13,0.5) 70%, transparent 100%); }
+    .featured-desc { display: none; }
+    .featured-actions { flex-direction: column; gap: 10px; }
+    .featured-actions .btn-primary,
+    .featured-actions .btn-ghost { padding: 14px; text-align: center; }
+
+    /* Categories — 3×2 */
+    .categories { grid-template-columns: repeat(3, 1fr); }
+    .cat-item { padding: 20px 10px; }
+    .cat-icon { font-size: 22px; margin-bottom: 8px; }
+    .cat-name { font-size: 11px; }
+    .cat-count { font-size: 9px; }
+
+    /* Footer — single column */
+    footer {
+      grid-template-columns: 1fr;
+      padding: 40px 20px 28px;
+      gap: 32px;
+    }
+    .footer-desc { max-width: 100%; }
+
+    /* Footer bottom — stack */
+    .footer-bottom {
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+      padding: 20px;
+    }
+    .footer-legal { flex-wrap: wrap; justify-content: center; gap: 16px; }
+
+    /* Reduce reveal animation distance */
+    .reveal { transform: translateY(12px); }
+  }
+
+  /* ── TINY PHONES ── */
+  @media (max-width: 400px) {
+    .game-grid { grid-template-columns: 1fr; }
+    .game-cover { height: 200px; }
+    .categories { grid-template-columns: repeat(2, 1fr); }
+    .hero h1 { font-size: 48px; }
+  }
 </style>
 </head>
 <body>
@@ -626,8 +830,23 @@
     <li><a href="#">Categories</a></li>
     <li><a href="#">Charts</a></li>
   </ul>
-  <button class="nav-cta">Sign In</button>
+  <button class="nav-cta nav-cta-desktop">Sign In</button>
+  <button class="hamburger" id="hamburger" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
 </nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <ul class="mobile-nav-links">
+    <li><a href="#">Browse</a></li>
+    <li><a href="#">New Releases</a></li>
+    <li><a href="#">Free Games</a></li>
+    <li><a href="#">Categories</a></li>
+    <li><a href="#">Charts</a></li>
+  </ul>
+  <button class="nav-cta" style="width:100%;padding:16px;">Sign In</button>
+</div>
 
 <!-- HERO -->
 <section class="hero">
@@ -926,21 +1145,40 @@
 </div>
 
 <script>
-  // Custom cursor
+  // Custom cursor — desktop only
   const cursor = document.getElementById('cursor');
-  document.addEventListener('mousemove', e => {
-    cursor.style.left = e.clientX + 'px';
-    cursor.style.top = e.clientY + 'px';
+  const isTouchDevice = window.matchMedia('(hover: none)').matches;
+  if (!isTouchDevice) {
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+    });
+    document.querySelectorAll('button, a, .game-card, .cat-item, .social-pill').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+    });
+  }
+
+  // Hamburger menu
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+    document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
   });
-  document.querySelectorAll('button, a, .game-card, .cat-item, .social-pill').forEach(el => {
-    el.addEventListener('mouseenter', () => cursor.classList.add('big'));
-    el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+  mobileMenu.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+      document.body.style.overflow = '';
+    });
   });
 
   // Scroll reveal
   const observer = new IntersectionObserver(entries => {
     entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
-  }, { threshold: 0.1 });
+  }, { threshold: 0.08 });
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
   // Stat counter animation
